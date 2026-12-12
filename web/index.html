@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Need for Speed Undercover (WebAssembly)</title>
+  <link rel="icon" href="data:,">
+  <style>
+    :root { color-scheme: dark; font: 13px/1.5 "Geist Mono", ui-monospace, monospace; color: #eee; background: #000; }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    [hidden] { display: none !important; }
+    #display, #setup-layer { position: fixed; inset: 0; display: grid; place-items: center; }
+    #screen { display: block; width: min(100vw, calc(100dvh * 1024 / 600)); height: auto; touch-action: none; }
+    #display video { position: absolute; width: 100%; height: 100%; object-fit: contain; background: #000; }
+    #setup-layer { background: #111; padding: 16px; overflow: auto; }
+    #setup { width: min(482px, 100%); display: grid; gap: 12px; padding: 20px; background: #111; border: 1px solid #444; }
+    button, #status { font: inherit; color: #eee; background: #161616; border: 1px solid #444; padding: 10px 14px; border-radius: 2px; }
+    button { cursor: pointer; }
+    button:hover { background: #222; border-color: #777; }
+    :focus-visible { outline: 1px solid #aaa; outline-offset: 2px; }
+    #controls ul { margin: 4px 0 0; padding: 0; list-style: none; }
+    #controls li, #files { color: #bbb; }
+    #status { position: fixed; top: 12px; left: 50%; transform: translateX(-50%); max-width: 85vw; }
+    #stats { position: fixed; top: 4px; left: 6px; font-size: 11px; color: #8f8; pointer-events: none; }
+    #log { position: fixed; bottom: 0; margin: 0; width: 100%; max-height: 30vh; overflow: auto; white-space: pre-wrap; background: #000e; color: #9c9; font-size: 11px; }
+  </style>
+</head>
+<body>
+  <main id="display"><canvas id="screen" width="1024" height="600" aria-label="Game display"></canvas></main>
+  <section id="setup-layer" aria-labelledby="heading"><div id="setup">
+    <strong id="heading">Need for Speed Undercover</strong>
+    <label for="bar">Your PlayBook BAR file (version 1.4.11.0)</label>
+    <input id="bar" type="file" accept=".bar">
+    <span id="files" role="status">Choose your copy to play. It stays in this browser.</span>
+    <section id="controls" aria-labelledby="controls-label">
+      <strong id="controls-label">Driving Controls</strong>
+      <ul>
+        <li>A or ← — Steer left</li>
+        <li>D or → — Steer right</li>
+        <li>Hold S — Brake</li>
+        <li>Hold Space while steering — Drift</li>
+        <li>N — Nitro</li>
+        <li>Esc — Pause or resume</li>
+      </ul>
+    </section>
+    <button id="run" type="button" disabled>Start Need for Speed Undercover</button>
+  </div></section>
+  <output id="status" hidden></output><span id="stats" hidden></span>
+  <pre id="log" hidden></pre>
+  <script type="module" src="/main.js"></script>
+</body>
+</html>
