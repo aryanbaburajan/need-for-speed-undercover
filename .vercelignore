@@ -1,10 +1,7 @@
-*
-!web/
-!web/*.js
-!web/index.html
-!web/runtime.wasm
-!tools/
-!tools/build_site.py
-!tools/serve.py
-!tools/unlocked.py
-!vercel.json
+*.bar
+.env*
+.git
+.vercel
+engine
+dist
+**/__pycache__
