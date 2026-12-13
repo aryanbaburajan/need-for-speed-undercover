@@ -182,8 +182,10 @@ pub extern "C" fn nfs_touch(phase: u32, id: u32, x: u32, y: u32) {
 pub extern "C" fn nfs_driving_input(direction: i32, heavy_tilt: u32, brake: u32) {
     ENGINE.with_borrow_mut(|slot| {
         if let Some(engine) = slot {
-            let tilt = if heavy_tilt != 0 { 0.90 } else { 0.42 };
-            engine.hle.qnx.steering_angle = f64::from(direction.clamp(-1, 1)) * tilt;
+            engine
+                .hle
+                .qnx
+                .set_steering(direction, heavy_tilt != 0, engine.frames());
             engine.hle.qnx.keyboard_brake = brake != 0;
         }
     });

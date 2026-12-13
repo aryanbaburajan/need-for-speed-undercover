@@ -15,7 +15,7 @@ This project runs the 1.4.11.0 BlackBerry PlayBook executable from a player-sele
 
 Use the backtick key to toggle the runtime log or add `?stats` to the URL to display runtime counters.
 
-Click or tap the game display for the original touch controls. Arrow Left and Arrow Right, or A and D, simulate PlayBook tilt. Hold S to brake and Space while steering for a sharper tilt. Press N for nitro or Esc to pause or resume. IndexedDB keeps the game's save data in the local browser profile. Use the same browser profile and server address, including port, to restore your career, confirmed car selection, purchased upgrades, and settings. Reloading starts the game from its save.
+Click or tap the game display for the original touch controls. Arrow Left and Arrow Right, or A and D, simulate PlayBook tilt. Hold S to brake and Space while steering to flick briefly in the opposite direction before tilting hard into the turn. Press N for nitro or Esc to pause or resume. IndexedDB keeps the game's save data in the local browser profile. Use the same browser profile and server address, including port, to restore your career, confirmed car selection, purchased upgrades, and settings. Reloading starts the game from its save.
 
 Chrome testing reached the opening driving tutorial and advanced from its briefing to the in-game car view using the original touch button. Later races and progression still need verification. The browser reads the archive locally and remembers it in IndexedDB when storage is available. You can choose a different file from the launcher.
 

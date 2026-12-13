@@ -419,7 +419,7 @@ impl Emu {
                         return count as i64;
                     }
                     Backing::Accelerometer => {
-                        let angle = self.hle.qnx.steering_angle;
+                        let angle = self.hle.qnx.steering_angle(self.frames);
                         let mut sample = [0u8; 30];
                         sample[..8].copy_from_slice(&angle.sin().to_le_bytes());
                         sample[8..16].copy_from_slice(&(-angle.cos()).to_le_bytes());

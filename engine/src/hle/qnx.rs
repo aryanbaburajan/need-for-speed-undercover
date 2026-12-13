@@ -15,7 +15,8 @@ pub struct Qnx {
     touches: VecDeque<[u32; 4]>,
     touch: Option<[u32; 4]>,
     pps_record: Option<String>,
-    pub steering_angle: f64,
+    steering_target: f64,
+    countersteer_until: u64,
     pub keyboard_brake: bool,
     pub nitro_requested: bool,
     pub pause_requested: bool,
@@ -24,6 +25,28 @@ pub struct Qnx {
     media: HashMap<u32, Media>,
     pcm: HashMap<u32, Pcm>,
     mixers: HashMap<u32, u32>,
+}
+
+impl Qnx {
+    pub fn set_steering(&mut self, direction: i32, heavy: bool, frame: u64) {
+        let target = f64::from(direction.clamp(-1, 1)) * if heavy { 0.90 } else { 0.42 };
+        if self.steering_target != target {
+            self.countersteer_until = if heavy && direction != 0 {
+                frame + 2
+            } else {
+                frame
+            };
+            self.steering_target = target;
+        }
+    }
+
+    pub fn steering_angle(&self, frame: u64) -> f64 {
+        if frame < self.countersteer_until {
+            -self.steering_target
+        } else {
+            self.steering_target
+        }
+    }
 }
 
 const PCM_FRAGMENT: u32 = 1024;
@@ -355,6 +378,7 @@ pub fn register(registry: &mut HashMap<&'static str, HleFn>) {
     registry.insert("mmr_context_destroy", media_destroy);
     registry.insert("mmr_output_attach", media_attach_output);
     registry.insert("mmr_input_attach", media_attach_input);
+    registry.insert("mmr_input_detach", media_detach_input);
     registry.insert("mmr_play", media_play);
     registry.insert("mmr_stop", media_stop);
     registry.insert("mmr_seek", media_seek);
@@ -362,7 +386,6 @@ pub fn register(registry: &mut HashMap<&'static str, HleFn>) {
         "mmr_error_info",
         "mmr_output_parameters",
         "mmr_output_detach",
-        "mmr_input_detach",
     ] {
         registry.insert(name, success);
     }
@@ -699,8 +722,9 @@ fn media_create(emu: &mut Emu) -> Flow {
 }
 
 fn media_destroy(emu: &mut Emu) -> Flow {
+    let context = emu.arg(0);
     media_stop(emu);
-    emu.hle.qnx.media.remove(&emu.arg(0));
+    emu.hle.qnx.media.remove(&context);
     success(emu)
 }
 
@@ -735,6 +759,16 @@ fn media_attach_input(emu: &mut Emu) -> Flow {
         "res/bgm_TheQemists_2Stompbox.mp3" => Some(b"md_title_duration::320277\n\0"),
         _ => None,
     };
+    success(emu)
+}
+
+fn media_detach_input(emu: &mut Emu) -> Flow {
+    let context = emu.arg(0);
+    media_stop(emu);
+    if let Some(media) = emu.hle.qnx.media.get_mut(&context) {
+        media.path.clear();
+        media.metadata = None;
+    }
     success(emu)
 }
 
@@ -1068,6 +1102,22 @@ fn img_convert_data(emu: &mut Emu) -> Flow {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn drift_countersteers_once_and_cancels_on_release() {
+        let mut qnx = super::Qnx::default();
+        qnx.set_steering(-1, false, 10);
+        assert_eq!(qnx.steering_angle(10), -0.42);
+        qnx.set_steering(-1, true, 11);
+        assert_eq!(qnx.steering_angle(11), 0.90);
+        qnx.set_steering(-1, true, 12);
+        assert_eq!(qnx.steering_angle(12), 0.90);
+        assert_eq!(qnx.steering_angle(13), -0.90);
+        qnx.set_steering(1, true, 14);
+        assert_eq!(qnx.steering_angle(14), -0.90);
+        qnx.set_steering(0, true, 15);
+        assert_eq!(qnx.steering_angle(15), 0.0);
+    }
+
     use super::*;
 
     #[test]
