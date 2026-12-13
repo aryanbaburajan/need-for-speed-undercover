@@ -1,7 +1,6 @@
 // PlayBook BARs use the standard single-disk ZIP central directory.
 const decoder = new TextDecoder();
 const binaryPath = "native/needforspeed09_richmond";
-const expectedHash = "9d64dd410a31448d14974f400920fe42f4451de15feb947ebfe5087b67061d7c";
 
 async function view(file, start, size) {
     return new DataView(await file.slice(start, start + size).arrayBuffer());
@@ -60,10 +59,5 @@ export async function openArchive(file) {
 }
 
 export async function executable(archive) {
-    const binary = await (await archive.read(binaryPath)).arrayBuffer();
-    const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", binary));
-    if (Array.from(digest, byte => byte.toString(16).padStart(2, "0")).join("") !== expectedHash) {
-        throw Error("Choose the PlayBook 1.4.11.0 release of Need for Speed Undercover.");
-    }
-    return binary;
+    return (await archive.read(binaryPath)).arrayBuffer();
 }

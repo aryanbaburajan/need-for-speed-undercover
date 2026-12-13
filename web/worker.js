@@ -66,11 +66,11 @@ function readFile(path, offset, size) {
     return asset?.subarray(offset, offset + size) ?? new Uint8Array();
 }
 
-async function start(display, file) {
+async function start(display, file, serverPackage) {
     const graphics = new Gles(display, notify);
     const graphicsNames = new Map();
     let presented = false;
-    const archive = await openArchive(file);
+    const archive = await openArchive(file ?? await (await fetchLocal(serverPackage)).blob());
     const [binary, patches, runtime, metadata] = await Promise.all([
         executable(archive),
         fetchLocal("/patches.json").then(response => response.json()),
@@ -190,7 +190,7 @@ async function start(display, file) {
 
 onmessage = ({data}) => {
     if (data.type === "start") {
-        start(data.display, data.file).catch((error) => notify("fault", {message: error.stack || String(error)}));
+        start(data.display, data.file, data.serverPackage).catch((error) => notify("fault", {message: error.stack || String(error)}));
     } else if (data.type === "touch" && engine?.nfs_touch) {
         engine.nfs_touch(data.phase, data.id, data.x, data.y);
     } else if (data.type === "media-finished") {

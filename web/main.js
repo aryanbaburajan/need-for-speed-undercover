@@ -1,4 +1,4 @@
-import {openArchive, executable} from "./archive.js";
+import {openArchive} from "./archive.js";
 
 const run = document.querySelector("#run");
 const status = document.querySelector("#status");
@@ -29,7 +29,6 @@ async function selectFile(file, remember) {
     files.textContent = "Checking game files…";
     try {
         const archive = await openArchive(file);
-        await executable(archive);
         const icon = await archive.read("native/icon.png", "image/png");
         if (iconUrl) URL.revokeObjectURL(iconUrl);
         document.querySelector('link[rel="icon"]').href = iconUrl = URL.createObjectURL(icon);
@@ -56,16 +55,24 @@ async function selectFile(file, remember) {
 picker.onchange = () => {
     if (picker.files[0]) selectFile(picker.files[0], true);
 };
-picker.disabled = true;
-cache.then(db => {
-    if (!db) { picker.disabled = false; return; }
-    const request = db.transaction("package").objectStore("package").get("bar");
-    request.onsuccess = () => {
-        if (request.result) selectFile(request.result, false);
-        else picker.disabled = false;
-    };
-    request.onerror = () => { picker.disabled = false; };
-});
+const serverPackage = document.querySelector('meta[name="game-package"]')?.content;
+if (serverPackage) {
+    picker.hidden = true;
+    document.querySelector('label[for="bar"]').hidden = true;
+    files.textContent = "Game files supplied by the local server.";
+    run.disabled = false;
+} else {
+    picker.disabled = true;
+    cache.then(db => {
+        if (!db) { picker.disabled = false; return; }
+        const request = db.transaction("package").objectStore("package").get("bar");
+        request.onsuccess = () => {
+            if (request.result) selectFile(request.result, false);
+            else picker.disabled = false;
+        };
+        request.onerror = () => { picker.disabled = false; };
+    });
+}
 const displayContainer = document.querySelector("#display");
 const media = new Map();
 let canvas = document.querySelector("#screen");
@@ -93,7 +100,7 @@ function stop(message, showLog = false) {
 
 run.addEventListener("click", () => {
     if (worker) return;
-    if (!selectedFile) return;
+    if (!selectedFile && !serverPackage) return;
 
     const screen = canvas.cloneNode();
     canvas.replaceWith(screen);
@@ -146,7 +153,7 @@ run.addEventListener("click", () => {
     };
     worker.onerror = ({message}) => stop(message || "The runtime worker failed.", true);
     const display = canvas.transferControlToOffscreen();
-    worker.postMessage({type: "start", display, file: selectedFile}, [display]);
+    worker.postMessage({type: "start", display, file: selectedFile, serverPackage}, [display]);
 });
 
 for (const [eventName, phase] of [["pointerdown", 0], ["pointermove", 1], ["pointerup", 2], ["pointercancel", 2]]) {

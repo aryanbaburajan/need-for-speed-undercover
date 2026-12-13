@@ -1,4 +1,4 @@
-"""Optional ARM patches for the hash-checked PlayBook 1.4.11.0 executable."""
+"""Optional ARM patches for the supported PlayBook 1.4.11.0 executable."""
 from struct import pack
 
 

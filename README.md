@@ -2,6 +2,16 @@
 
 This project runs the 1.4.11.0 BlackBerry PlayBook executable from a player-selected BAR in a WebAssembly ARMv7 emulator. The emulator adapts the QNX app's native calls to a browser worker and translates its OpenGL ES 1 rendering to WebGL 2. The original BAR supplies the executable and all game data.
 
+## Run on your home network
+
+Put your NFS Undercover PlayBook 1.4.11.0 BAR in the project folder. From that folder, run:
+
+```sh
+python3 tools/serve.py --lan --unlocked --port 8082
+```
+
+Open the printed LAN URL on a device connected to the same network and click **Start Need for Speed Undercover**. The server supplies the archive and bundled WebAssembly runtime. The browser downloads the BAR at startup (about 305 MB), runs the game locally, and keeps its own saves. This mode needs Python 3.9+ on the host. Use `--bar "/path/to/game.bar"` to select a particular archive. Press Ctrl+C in the server terminal to stop sharing it.
+
 ## Run locally
 
 1. With Python 3.9 or later and Rust installed, run:
@@ -23,7 +33,7 @@ The QNX compatibility layer is specific to this BAR release. Music and cutscene 
 
 ## Reference
 
-The ARM interpreter, ELF loader, guest libc, and software texture decoders are adapted from Aryan Baburajan's [Modern Combat 2 browser runtime](https://github.com/aryanbaburajan/modern-combat-2/tree/096714007fd04f8b0a139bd515f7f99131eba8f9). The local server listens on loopback and serves the runtime and patch definitions. The game executable, icon, and assets come from the file selected in the browser.
+The ARM interpreter, ELF loader, guest libc, and software texture decoders are adapted from Aryan Baburajan's [Modern Combat 2 browser runtime](https://github.com/aryanbaburajan/modern-combat-2/tree/096714007fd04f8b0a139bd515f7f99131eba8f9). By default the local server listens on loopback and serves the runtime and patch definitions. The game executable, icon, and assets come from the file selected in the browser.
 
 ## Unlocked mode
 
